@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import Boton from '../components/Boton.astro';
+import Icono from '../components/Icono.astro';
+import { calendlyUrl, whatsappUrl, valor, isapres, horarioTexto, direccion } from '../data/negocio';
+import { ruta } from '../lib/ruta';
+const clp = (n: number) => '$' + n.toLocaleString('es-CL');
+---
+<Base
+  title="Agendar hora · ConstructivaMente"
+  description="Agenda tu hora con la psicóloga Carmen Ger, online o presencial en Providencia. $50.000 por sesión, boleta reembolsable en Isapres."
+>
+  <section class="seccion">
+    <div class="contenedor agenda" data-agenda data-url={calendlyUrl}>
+      <header class="cabecera-seccion">
+        <p class="eyebrow">Agenda</p>
+        <h1>Agenda tu hora</h1>
+        <p>Elige el día y la hora que te acomoden. Si prefieres, escríbeme y lo coordinamos juntos.</p>
+      </header>
+
+      <ul role="list" class="datos">
+        <li class="tarjeta"><Icono nombre="calendario" tamano={24} /><div><strong>{clp(valor)}</strong><span class="muted">por sesión</span></div></li>
+        <li class="tarjeta"><Icono nombre="escudo" tamano={24} /><div><strong>Boleta reembolsable</strong><span class="muted">{isapres.join(', ')}</span></div></li>
+        <li class="tarjeta"><Icono nombre="reloj" tamano={24} /><div><strong>{horarioTexto}</strong><span class="muted">Online o presencial</span></div></li>
+        <li class="tarjeta"><Icono nombre="mapa" tamano={24} /><div><strong>{direccion}</strong><span class="muted">O desde donde estés, online</span></div></li>
+      </ul>
+
+      <div class="calendario" data-zona data-estado="inicial">
+        <div class="inicial">
+          <p>La agenda se abre aquí mismo (Calendly).</p>
+          <button type="button" class="btn" data-abrir>Ver horarios disponibles</button>
+          <noscript><p><a href={calendlyUrl}>Abrir la agenda en Calendly</a></p></noscript>
+        </div>
+        <div class="cargando" aria-hidden="true">
+          <div class="sk sk-t"></div><div class="sk-grid">{Array.from({ length: 14 }, () => <div class="sk sk-d"></div>)}</div>
+        </div>
+        <div class="error" role="alert">
+          <p><strong>No pudimos cargar la agenda.</strong> Puede ser la conexión. Escríbeme por WhatsApp y te respondo en el horario de atención.</p>
+          <button type="button" class="btn btn--sec" data-abrir>Reintentar</button>
+        </div>
+        <div class="marco" data-marco></div>
+      </div>
+
+      <div class="alternativa">
+        <p>¿Prefieres conversar antes?</p>
+        <div class="ctas">
+          <Boton href={whatsappUrl} variante="secundario" icono="mensaje" externo grande>Escribir por WhatsApp</Boton>
+          <Boton href={ruta('/orientacion')} variante="texto">Hacer la orientación</Boton>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { urlCalendly, estadoAgenda, type EstadoAgenda } from '../lib/agenda';
+
+  function iniciar() {
+    const raiz = document.querySelector<HTMLElement>('[data-agenda]');
+    if (!raiz) return;
+    const zona = raiz.querySelector<HTMLElement>('[data-zona]')!;
+    const marco = raiz.querySelector<HTMLElement>('[data-marco]')!;
+    let estado: EstadoAgenda = 'inicial';
+    let reloj: number | undefined;
+    const pasar = (e: Parameters<typeof estadoAgenda>[0]) => { estado = estadoAgenda(e, estado); zona.dataset.estado = estado; };
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-abrir]').forEach((b) => (b.onclick = () => {
+      pasar('tocar');
+      if (estado !== 'cargando') return;
+      const iframe = document.createElement('iframe');
+      iframe.title = 'Agenda de Carmen Ger en Calendly';
+      iframe.src = urlCalendly(raiz!.dataset.url!);
+      iframe.onload = () => { clearTimeout(reloj); pasar('cargado'); };
+      iframe.onerror = () => { clearTimeout(reloj); pasar('error'); iframe.remove(); };
+      marco.replaceChildren(iframe);
+      zona.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      reloj = window.setTimeout(() => { pasar('timeout'); if (estado === 'error') iframe.remove(); }, 10000);
+    }));
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .agenda { max-width: 880px; display: grid; gap: var(--space-6); }
+  .cabecera-seccion { margin-bottom: 0; }
+  .datos { display: grid; gap: var(--space-3); }
+  @media (min-width: 760px) { .datos { grid-template-columns: 1fr 1fr; } }
+  .datos li { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-4); }
+  .datos li :global(svg) { color: var(--ss-primary); margin-top: 2px; }
+  .datos div { display: grid; }
+
+  .calendario { scroll-margin-top: 80px; border-radius: var(--radius-card); background: var(--ss-surface); border: 1px solid color-mix(in srgb, var(--ss-border) 55%, transparent); overflow: hidden; }
+  .calendario > div:not(.marco) { display: none; padding: var(--space-6) var(--space-5); }
+  .calendario[data-estado='inicial'] .inicial,
+  .calendario[data-estado='cargando'] .cargando,
+  .calendario[data-estado='error'] .error { display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
+  .marco :global(iframe) { display: block; width: 100%; height: 720px; border: 0; }
+  .calendario[data-estado='cargando'] .marco { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+  .calendario[data-estado='error'] .marco { display: none; }
+
+  .sk { background: color-mix(in srgb, var(--ss-border) 40%, transparent); border-radius: var(--radius-inset); }
+  .sk-t { width: 60%; height: 24px; }
+  .sk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-2); width: 100%; }
+  .sk-d { aspect-ratio: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sk { animation: latido 1.4s ease-in-out infinite; }
+    @keyframes latido { 50% { opacity: 0.5; } }
+  }
+
+  .btn {
+    min-height: var(--tap-cta); padding: var(--space-2) var(--space-6); border-radius: var(--radius-control); border: 0;
+    background: var(--ss-primary); color: var(--ss-primary-foreground); font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; cursor: pointer;
+  }
+  .btn--sec { background: var(--ss-surface); color: var(--ss-primary); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ss-primary) 45%, transparent); }
+  .alternativa { display: grid; gap: var(--space-3); }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+</style>
