@@ -1,0 +1,200 @@
+---
+import Base from '../layouts/Base.astro';
+import Flor from '../components/Flor.astro';
+import Boton from '../components/Boton.astro';
+import { preguntas } from '../lib/orientacion';
+import { ruta } from '../lib/ruta';
+import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
+---
+<Base
+  title="Orientación de primera consulta · ConstructivaMente"
+  description="Seis preguntas para ordenar lo que te pasa antes de tu primera sesión. No es un diagnóstico y nada se envía ni se guarda."
+>
+  <section class="seccion">
+    <div class="contenedor orientacion" data-orientacion data-wsp={whatsappNumero} data-agenda={ruta('/agenda')}>
+      <header class="cabecera-seccion">
+        <Flor tamano={64} />
+        <p class="eyebrow">Orientación · 2 minutos</p>
+        <h1>¿Por dónde empezar?</h1>
+        <p>Seis preguntas para ordenar lo que te pasa. Al final te muestro qué podríamos trabajar y puedes enviarme el resumen.</p>
+      </header>
+
+      <p class="aviso"><strong>Esto no es un diagnóstico.</strong> Nada de lo que marques se envía ni se guarda: queda solo en tu pantalla.</p>
+
+      <noscript>
+        <div class="noscript">
+          <p>Para usar la orientación necesitas activar JavaScript. También puedes escribirme directamente:</p>
+          <p><a href={whatsappUrl}>Escribir por WhatsApp</a></p>
+        </div>
+      </noscript>
+
+      <form class="pasos" data-form hidden>
+        <div class="progreso" aria-hidden="true"><span data-barra></span></div>
+        <p class="contador" data-contador aria-live="polite"></p>
+        {preguntas.map((p, i) => (
+          <fieldset class="paso" data-paso={i} hidden={i !== 0}>
+            <legend><h2>{p.texto}</h2>{p.ayuda && <span class="muted">{p.ayuda}</span>}</legend>
+            <div class="opciones">
+              {p.opciones.map((o) => (
+                <label class:list={['opcion', { 'opcion--alerta': o.id === 'autolesion' }]}>
+                  <input type={p.multiple ? 'checkbox' : 'radio'} name={p.id} value={o.id} />
+                  <span>{o.texto}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div class="navegacion">
+          <button type="button" class="btn btn--sec" data-atras>Atrás</button>
+          <button type="button" class="btn" data-siguiente disabled>Siguiente</button>
+        </div>
+      </form>
+
+      <section class="resultado" data-resultado hidden aria-live="polite" tabindex="-1">
+        <div class="crisis" data-crisis hidden>
+          <h2>Lo primero es que estés a salvo</h2>
+          <p>Si tú o la persona por quien consultas piensa en hacerse daño, no esperes a la sesión. Llama ahora:</p>
+          <ul role="list" class="lineas">
+            {ayudaCrisis.map((l) => <li><a href={l.tel}><strong>{l.numero}</strong> <span>{l.nombre} · {l.detalle}</span></a></li>)}
+          </ul>
+        </div>
+        <div class="tarjeta">
+          <h2 data-titulo></h2>
+          <h3 class="sub">Lo que me contaste</h3>
+          <ul class="lista" data-resumen></ul>
+          <h3 class="sub">Lo que podríamos trabajar</h3>
+          <ul class="lista" data-sugerencias></ul>
+          <div class="ctas">
+            <Boton href={ruta('/agenda')} grande icono="calendario">Agendar hora</Boton>
+            <a class="boton-wsp" data-wsp-link href={whatsappUrl} target="_blank" rel="noopener">Enviarme el resumen por WhatsApp</a>
+          </div>
+          <button type="button" class="btn btn--texto" data-reiniciar>Volver a empezar</button>
+        </div>
+      </section>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { preguntas, resultado, mensajeWhatsApp, urlWhatsApp, AYUDA_INMEDIATA, type Respuestas } from '../lib/orientacion';
+
+  function iniciar() {
+    const raiz = document.querySelector<HTMLElement>('[data-orientacion]');
+    if (!raiz) return;
+    const form = raiz.querySelector<HTMLFormElement>('[data-form]')!;
+    const pasos = [...form.querySelectorAll<HTMLFieldSetElement>('[data-paso]')];
+    const sig = form.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+    const atras = form.querySelector<HTMLButtonElement>('[data-atras]')!;
+    const barra = form.querySelector<HTMLElement>('[data-barra]')!;
+    const contador = form.querySelector<HTMLElement>('[data-contador]')!;
+    const res = raiz.querySelector<HTMLElement>('[data-resultado]')!;
+    let i = 0;
+
+    const respuestas = (): Respuestas => {
+      const r: Respuestas = {};
+      for (const p of preguntas) r[p.id] = [...form.querySelectorAll<HTMLInputElement>(`input[name="${p.id}"]:checked`)].map((x) => x.value);
+      return r;
+    };
+    const respondida = () => pasos[i].querySelector('input:checked') !== null;
+
+    function pintar() {
+      pasos.forEach((p, k) => (p.hidden = k !== i));
+      barra.style.transform = `scaleX(${(i + 1) / pasos.length})`;
+      contador.textContent = `Pregunta ${i + 1} de ${pasos.length}`;
+      atras.hidden = i === 0;
+      sig.textContent = i === pasos.length - 1 ? 'Ver resultado' : 'Siguiente';
+      sig.disabled = !respondida();
+    }
+
+    function mostrar() {
+      const r = respuestas();
+      const out = resultado(r);
+      form.hidden = true;
+      res.hidden = false;
+      res.querySelector<HTMLElement>('[data-crisis]')!.hidden = !out.crisis;
+      res.querySelector('[data-titulo]')!.textContent = out.crisis ? 'Cuando te sientas a salvo, conversemos' : out.titulo;
+      const llenar = (sel: string, items: string[]) => {
+        const ul = res.querySelector(sel)!;
+        ul.replaceChildren(...items.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
+      };
+      llenar('[data-resumen]', out.resumen);
+      llenar('[data-sugerencias]', out.sugerencias.filter((s) => !AYUDA_INMEDIATA.includes(s)));
+      res.querySelector<HTMLAnchorElement>('[data-wsp-link]')!.href = urlWhatsApp(raiz!.dataset.wsp!, mensajeWhatsApp(r));
+      res.focus();
+      res.scrollIntoView({ block: 'start' });
+    }
+
+    form.hidden = false;
+    form.addEventListener('change', () => {
+      sig.disabled = !respondida();
+      const p = preguntas[i];
+      // Pregunta de opción única: avanza sola al elegir (salvo la última)
+      if (!p.multiple && i < pasos.length - 1) { i++; pintar(); pasos[i].querySelector('input')?.focus(); }
+    });
+    sig.addEventListener('click', () => {
+      if (!respondida()) return;
+      if (i === pasos.length - 1) return mostrar();
+      i++; pintar(); pasos[i].querySelector('input')?.focus();
+    });
+    atras.addEventListener('click', () => { if (i > 0) { i--; pintar(); } });
+    res.querySelector('[data-reiniciar]')!.addEventListener('click', () => {
+      form.reset(); i = 0; res.hidden = true; form.hidden = false; pintar();
+    });
+    pintar();
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .orientacion { max-width: 720px; }
+  .cabecera-seccion { justify-items: start; }
+  .aviso { background: var(--fondo-turquesa); border-radius: var(--radius-inset); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-6); }
+
+  .progreso { height: 8px; background: color-mix(in srgb, var(--ss-border) 45%, transparent); border-radius: 999px; overflow: hidden; }
+  .progreso span { display: block; height: 100%; background: var(--ss-primary); transform-origin: left; transform: scaleX(0); transition: transform var(--dur) var(--ease-float); }
+  .contador { margin: var(--space-3) 0 var(--space-4); color: var(--ss-muted-foreground); font-size: 0.875rem; }
+
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--space-4); display: grid; gap: var(--space-1); }
+  legend h2 { font-size: 1.5rem; }
+  .opciones { display: grid; gap: var(--space-3); }
+  .opcion {
+    display: flex; align-items: center; gap: var(--space-3);
+    min-height: 56px; padding: var(--space-3) var(--space-4);
+    background: var(--ss-surface); border: 1.5px solid color-mix(in srgb, var(--ss-border) 70%, transparent);
+    border-radius: var(--radius-inset); cursor: pointer; font-size: 1.125rem;
+    transition: border-color var(--dur-fast), background-color var(--dur-fast);
+  }
+  .opcion input { width: 22px; height: 22px; accent-color: var(--ss-primary); flex: none; margin: 0; }
+  .opcion:has(input:checked) { border-color: var(--ss-primary); background: var(--fondo-turquesa); }
+  .opcion--alerta:has(input:checked) { border-color: var(--ss-accent); background: var(--fondo-lila); }
+  .opcion:has(input:focus-visible) { outline: 2px solid var(--ss-focus); outline-offset: 2px; }
+
+  .navegacion { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-6); }
+  .btn {
+    min-height: var(--tap-cta); padding: var(--space-2) var(--space-6); border-radius: var(--radius-control);
+    border: 0; background: var(--ss-primary); color: var(--ss-primary-foreground);
+    font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; cursor: pointer; margin-left: auto;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn--sec { background: var(--ss-surface); color: var(--ss-primary); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ss-primary) 45%, transparent); margin-left: 0; }
+  .btn--texto { background: none; color: var(--ss-primary); text-decoration: underline; padding-inline: var(--space-1); margin: var(--space-4) 0 0; font-size: 1rem; }
+
+  .resultado { display: grid; gap: var(--space-5); outline: none; }
+  .crisis { background: var(--fondo-lila); border: 2px solid var(--ss-accent); border-radius: var(--radius-card); padding: var(--space-5); display: grid; gap: var(--space-3); }
+  .lineas { display: grid; gap: var(--space-2); }
+  .lineas a { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); min-height: var(--tap-cta); padding: var(--space-2) var(--space-4); background: var(--ss-surface); border-radius: var(--radius-inset); color: var(--ss-foreground); text-decoration: none; }
+  .lineas strong { color: var(--ss-accent); font-size: 1.25rem; }
+  .resultado .tarjeta { display: grid; gap: var(--space-3); padding: var(--space-6) var(--space-5); }
+  .sub { font-size: 1rem; color: var(--ss-muted-foreground); margin-top: var(--space-3); font-family: var(--font-sans); }
+  .lista { display: grid; gap: var(--space-2); padding-left: 1.25em; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+  .boton-wsp {
+    display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap-cta); padding: var(--space-2) var(--space-6);
+    border-radius: var(--radius-control); color: var(--ss-primary); background: var(--ss-surface);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ss-primary) 45%, transparent);
+    font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; text-decoration: none; text-align: center;
+  }
+  @media (max-width: 479px) { .ctas > * { width: 100%; } }
+</style>
