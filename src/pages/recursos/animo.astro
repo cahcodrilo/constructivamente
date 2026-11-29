@@ -1,0 +1,181 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaraEmocion from '../../components/CaraEmocion.astro';
+import { NIVELES, EMOCIONES } from '../../lib/animo';
+import { ruta } from '../../lib/ruta';
+import { whatsappUrl } from '../../data/negocio';
+---
+<Base
+  title="¿Cómo me siento hoy? · Recursos · ConstructivaMente"
+  description="Un termómetro de emociones para registrar cómo te sientes cada día. Se guarda solo en tu teléfono."
+>
+  <section class="seccion">
+    <div class="contenedor animo" data-animo>
+      <p class="volver"><a href={ruta('/recursos')}>← Recursos</a></p>
+      <header class="cabecera-seccion">
+        <p class="eyebrow">Recurso · Para todas las edades</p>
+        <h1>¿Cómo me siento hoy?</h1>
+        <p>Ponerle nombre a lo que sientes ya es un paso. Marca tu día y mira cómo va tu semana.</p>
+      </header>
+
+      <noscript><div class="noscript"><p>Este recurso necesita JavaScript. Si quieres conversar, <a href={whatsappUrl}>escríbeme por WhatsApp</a>.</p></div></noscript>
+
+      <form class="tarjeta registro" data-form hidden>
+        <fieldset>
+          <legend><h2>Hoy me siento…</h2></legend>
+          <div class="niveles">
+            {NIVELES.map((n) => (
+              <label class="nivel">
+                <input type="radio" name="nivel" value={n.nivel} class="sr-only" />
+                <CaraEmocion nivel={n.nivel} tamano={52} />
+                <span>{n.texto}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><h3>¿Qué emoción está más presente? <span class="muted">(opcional)</span></h3></legend>
+          <div class="emociones">
+            {EMOCIONES.map((e) => (
+              <label class="chip"><input type="radio" name="emocion" value={e} class="sr-only" /><span>{e}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <button type="submit" class="btn" data-guardar disabled>Guardar mi día</button>
+        <p class="estado" data-estado aria-live="polite"></p>
+      </form>
+
+      <section class="tarjeta semana-caja" data-semana-caja hidden>
+        <h2>Mi semana</h2>
+        <ol role="list" class="semana" data-semana></ol>
+        <p class="muted nota">Se guarda solo en este teléfono. Puedes mostrárselo a tu psicóloga en sesión.</p>
+        <button type="button" class="btn btn--texto" data-borrar>Borrar mi registro</button>
+      </section>
+
+      <!-- Plantillas de caritas para la semana (las clona el script) -->
+      {NIVELES.map((n) => <template data-cara={n.nivel}><CaraEmocion nivel={n.nivel} tamano={36} /></template>)}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { leer, guardar, registrar, semana, hoySantiago, NIVELES, type Registro, type Nivel } from '../../lib/animo';
+
+  const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  const almacen = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
+
+  function iniciar() {
+    const raiz = document.querySelector<HTMLElement>('[data-animo]');
+    if (!raiz) return;
+    const form = raiz.querySelector<HTMLFormElement>('[data-form]')!;
+    const btn = raiz.querySelector<HTMLButtonElement>('[data-guardar]')!;
+    const estado = raiz.querySelector<HTMLElement>('[data-estado]')!;
+    const caja = raiz.querySelector<HTMLElement>('[data-semana-caja]')!;
+    const lista = raiz.querySelector<HTMLElement>('[data-semana]')!;
+    const borrar = raiz.querySelector<HTMLButtonElement>('[data-borrar]')!;
+    let registros: Registro[] = leer(almacen());
+    let confirmarBorrado = false;
+
+    function pintarSemana() {
+      const hoy = hoySantiago();
+      const dias = semana(registros, hoy);
+      caja.hidden = registros.length === 0;
+      lista.replaceChildren(...dias.map((r, i) => {
+        const li = document.createElement('li');
+        const fecha = new Date(hoy + 'T12:00:00Z');
+        fecha.setUTCDate(fecha.getUTCDate() + i - 6);
+        const etiqueta = i === 6 ? 'hoy' : DIAS[fecha.getUTCDay()];
+        if (r) {
+          const tpl = raiz!.querySelector<HTMLTemplateElement>(`template[data-cara="${r.nivel}"]`)!;
+          li.append(tpl.content.cloneNode(true));
+          const txt = NIVELES.find((n) => n.nivel === r.nivel)!.texto;
+          li.setAttribute('aria-label', `${etiqueta}: ${txt}${r.emocion ? ', ' + r.emocion : ''}`);
+        } else {
+          li.append(Object.assign(document.createElement('span'), { className: 'vacio' }));
+          li.setAttribute('aria-label', `${etiqueta}: sin registro`);
+        }
+        li.append(Object.assign(document.createElement('span'), { className: 'dia', textContent: etiqueta }));
+        return li;
+      }));
+      // Preseleccionar lo de hoy
+      const deHoy = registros.find((r) => r.fecha === hoy);
+      if (deHoy) {
+        form.querySelector<HTMLInputElement>(`input[name=nivel][value="${deHoy.nivel}"]`)!.checked = true;
+        if (deHoy.emocion) form.querySelector<HTMLInputElement>(`input[name=emocion][value="${deHoy.emocion}"]`)!.checked = true;
+        btn.disabled = false;
+      }
+    }
+
+    form.hidden = false;
+    form.addEventListener('change', () => { btn.disabled = !form.querySelector('input[name=nivel]:checked'); estado.textContent = ''; });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nivel = Number(form.querySelector<HTMLInputElement>('input[name=nivel]:checked')?.value) as Nivel;
+      if (!nivel) return;
+      const emocion = form.querySelector<HTMLInputElement>('input[name=emocion]:checked')?.value;
+      registros = registrar(registros, { fecha: hoySantiago(), nivel, ...(emocion ? { emocion } : {}) });
+      const ok = guardar(almacen(), registros);
+      estado.textContent = ok
+        ? 'Listo, guardé tu día. Gracias por tomarte este momento.'
+        : 'Tu navegador no permite guardar; el registro dura mientras tengas la página abierta.';
+      pintarSemana();
+    });
+    borrar.addEventListener('click', () => {
+      if (!confirmarBorrado) {
+        confirmarBorrado = true;
+        borrar.textContent = 'Toca otra vez para borrar';
+        setTimeout(() => { confirmarBorrado = false; borrar.textContent = 'Borrar mi registro'; }, 4000);
+        return;
+      }
+      registros = [];
+      guardar(almacen(), registros);
+      form.reset(); btn.disabled = true; confirmarBorrado = false;
+      borrar.textContent = 'Borrar mi registro';
+      estado.textContent = 'Borré tu registro de este teléfono.';
+      pintarSemana();
+    });
+    pintarSemana();
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .animo { max-width: 720px; display: grid; gap: var(--space-5); }
+  .volver a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; text-decoration: none; }
+  .cabecera-seccion { margin-bottom: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--space-4); }
+  .registro { display: grid; gap: var(--space-6); }
+  .niveles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); }
+  .nivel {
+    display: grid; justify-items: center; gap: var(--space-2); text-align: center;
+    padding: var(--space-3) var(--space-1); border-radius: var(--radius-inset); cursor: pointer;
+    border: 1.5px solid transparent; font-size: 0.875rem; font-weight: 600; line-height: 1.2;
+    transition: background-color var(--dur-fast), border-color var(--dur-fast);
+  }
+  .nivel :global(.cara) { transition: transform var(--dur-fast) var(--ease-float); }
+  .nivel:has(input:checked) { background: var(--fondo-turquesa); border-color: var(--ss-primary); }
+  .nivel:has(input:checked) :global(.cara) { transform: scale(1.1); }
+  .nivel:has(input:focus-visible), .chip:has(input:focus-visible) { outline: 2px solid var(--ss-focus); outline-offset: 2px; }
+  .emociones { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-4);
+    border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ss-border) 70%, transparent); background: var(--ss-surface);
+    cursor: pointer; font-weight: 600;
+  }
+  .chip:has(input:checked) span { background: var(--fondo-lila); border-color: var(--ss-accent); color: var(--ss-accent); }
+  .btn {
+    min-height: var(--tap-cta); padding: var(--space-2) var(--space-6); border-radius: var(--radius-control); border: 0;
+    background: var(--ss-primary); color: var(--ss-primary-foreground); font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; cursor: pointer; justify-self: start;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn--texto { background: none; color: var(--ss-primary); text-decoration: underline; padding-inline: var(--space-1); font-size: 1rem; }
+  .estado { color: var(--ss-primary); font-weight: 600; min-height: 1.6em; }
+  .semana-caja { display: grid; gap: var(--space-4); }
+  .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); }
+  .semana :global(li) { display: grid; justify-items: center; gap: var(--space-1); }
+  .semana :global(.vacio) { width: 36px; height: 36px; border-radius: 999px; border: 1.5px dashed var(--ss-border); }
+  .semana :global(.dia) { font-size: 0.875rem; color: var(--ss-muted-foreground); }
+  .nota { font-size: 0.875rem; }
+</style>
