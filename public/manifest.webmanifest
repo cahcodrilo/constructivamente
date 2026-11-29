@@ -1,0 +1,20 @@
+{
+  "name": "ConstructivaMente · Psicóloga Carmen Ger",
+  "short_name": "ConstructivaMente",
+  "description": "Acompañamiento psicológico online y presencial en Providencia. Agenda, orientación y recursos para practicar en casa.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F2ED",
+  "theme_color": "#F8F2ED",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Respira con la flor", "url": "recursos/respira", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Agendar hora", "url": "agenda", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

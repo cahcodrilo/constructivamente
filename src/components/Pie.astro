@@ -1,0 +1,42 @@
+---
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+import { ruta } from '../lib/ruta';
+import { whatsapp, whatsappUrl, correo, instagram, instagramUrl, direccion, mapsUrl, horarioTexto, registros, profesional } from '../data/negocio';
+---
+<footer class="pie">
+  <div class="contenedor grid">
+    <div class="col">
+      <Logo tamano={48} />
+      <p class="muted">{profesional} · Registro SIS n° {registros.sis}</p>
+      <p class="muted">{horarioTexto}</p>
+    </div>
+    <ul role="list" class="col contacto">
+      <li><a href={whatsappUrl} target="_blank" rel="noopener"><Icono nombre="mensaje" /> {whatsapp}</a></li>
+      <li><a href={`mailto:${correo}`}><Icono nombre="correo" /> {correo}</a></li>
+      <li><a href={instagramUrl} target="_blank" rel="noopener"><Icono nombre="instagram" /> {instagram}</a></li>
+      <li><a href={mapsUrl} target="_blank" rel="noopener"><Icono nombre="mapa" /> {direccion}</a></li>
+    </ul>
+    <div class="col crisis">
+      <p><strong>¿Estás en crisis?</strong> Llama al <a href="tel:*4141">*4141</a> (gratis, 24 horas) o al <a href="tel:131">131</a>.</p>
+      <p class="muted">Este sitio no reemplaza la atención de urgencia.</p>
+    </div>
+  </div>
+  <div class="contenedor legal">
+    <p class="muted">© {new Date().getFullYear()} ConstructivaMente · <a href={ruta('/recursos')}>Recursos gratuitos</a></p>
+  </div>
+</footer>
+
+<style>
+  .pie { background: var(--ss-surface); border-top: 1px solid color-mix(in srgb, var(--ss-border) 50%, transparent); padding-block: var(--space-9) var(--space-6); }
+  .grid { display: grid; gap: var(--space-6); }
+  @media (min-width: 760px) { .grid { grid-template-columns: 1.2fr 1fr 1fr; } }
+  .col { display: grid; gap: var(--space-2); align-content: start; }
+  .contacto a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--ss-foreground); text-decoration: none; overflow-wrap: anywhere; }
+  .contacto a:hover { color: var(--ss-primary); }
+  .crisis { background: var(--fondo-lila); border-radius: var(--radius-inset); padding: var(--space-4); }
+  .crisis a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); font-weight: 700; }
+  .legal { margin-top: var(--space-6); font-size: 0.875rem; }
+  .legal a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  @media (max-width: 759px) { .pie { padding-bottom: calc(var(--space-6) + 64px + env(safe-area-inset-bottom)); } }
+</style>

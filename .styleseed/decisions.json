@@ -1,0 +1,63 @@
+[
+  {
+    "kind": "decision",
+    "axis": "controlHeights",
+    "values": [
+      32,
+      36,
+      40,
+      44,
+      48,
+      56
+    ],
+    "statement": "Default controls are 44px tall; at that default the shipped components of this StyleSeed version draw 32, 36, 40, 44, 48, 56px. Basis: chosen; brand recipe calm-consumer draws 40px by default.",
+    "approvedBy": "aprobador del proyecto",
+    "date": "2026-11-29",
+    "source": "default-height:44; chosen: 44",
+    "id": "D-001"
+  },
+  {
+    "kind": "decision",
+    "axis": "typeSizes",
+    "values": [
+      14,
+      16,
+      18,
+      20,
+      24,
+      30,
+      38
+    ],
+    "statement": "Text uses these sizes: 14, 16, 18, 20, 24, 30, 38px. Basis: 14, 16px engine default, not measured (button md 14px, input 16px under 768 wide, table 14px); 18, 20, 24, 30, 38px chosen without a measured basis.",
+    "approvedBy": "aprobador del proyecto",
+    "date": "2026-11-29",
+    "source": "engine-default:components (not measured); chosen: 18, 20, 24, 30, 38",
+    "id": "D-002"
+  },
+  {
+    "kind": "decision",
+    "axis": "radii",
+    "values": [
+      12,
+      20,
+      999
+    ],
+    "statement": "Corners use these radii: 12, 20, 999px. Basis: engine default, not measured (brand recipe calm-consumer: control 999px, inset 12px, surface 20px).",
+    "approvedBy": "aprobador del proyecto",
+    "date": "2026-11-29",
+    "source": "engine-default:recipe.calm-consumer (not measured)",
+    "id": "D-003"
+  },
+  {
+    "kind": "decision",
+    "axis": "spacingBase",
+    "values": [
+      4
+    ],
+    "statement": "Spacing follows a 4px unit. Basis: engine default, not measured (every step of the starting scale in rule CRAFT-spacing-scale is a multiple of 4).",
+    "approvedBy": "aprobador del proyecto",
+    "date": "2026-11-29",
+    "source": "engine-default:rule.CRAFT-spacing-scale (not measured)",
+    "id": "D-004"
+  }
+]

@@ -1,0 +1,74 @@
+:root {
+  --ss-background: #F8F2ED;
+  --ss-surface: #FFFCF9;
+  --ss-chrome: #E7E0D9;
+  --ss-foreground: #0D0B09;
+  --ss-muted-foreground: #534F4C;
+  --ss-chrome-foreground: #0D0B09;
+  --ss-border: #C1B9B1;
+  --ss-primary: #0F6B69;
+  --ss-primary-foreground: #FEFBF9;
+  --ss-accent: #6C4F81;
+  --ss-accent-foreground: #FEFBF9;
+  --ss-focus: #6C4F81;
+  --ss-success: #006425;
+  --ss-success-foreground: #FEFBF9;
+  --ss-warning: #6E4B00;
+  --ss-warning-foreground: #FEFBF9;
+  --ss-danger: #902824;
+  --ss-danger-foreground: #FEFBF9;
+  --ss-primary-50: #E4FFFD;
+  --ss-primary-100: #C1F8F5;
+  --ss-primary-200: #AAE5E1;
+  --ss-primary-300: #8DCBC8;
+  --ss-primary-400: #68ADAA;
+  --ss-primary-500: #45928F;
+  --ss-primary-600: #297A77;
+  --ss-primary-700: #12625F;
+  --ss-primary-800: #004745;
+  --ss-primary-900: #002D2C;
+  --ss-primary-950: #001615;
+  --ss-accent-50: #FBF6FF;
+  --ss-accent-100: #F3E5FF;
+  --ss-accent-200: #E5CCF8;
+  --ss-accent-300: #CBB2E0;
+  --ss-accent-400: #AD92C2;
+  --ss-accent-500: #9275A8;
+  --ss-accent-600: #7B5E90;
+  --ss-accent-700: #634976;
+  --ss-accent-800: #493259;
+  --ss-accent-900: #301C3E;
+  --ss-accent-950: #1A0825;
+}
+
+/* Tokens de marca y sistema — ConstructivaMente (StyleSeed: quiet-mineral, key #3CBCB8, light, calm, warm, contrast).
+   Turquesa y lila de marca: solo decoración (flor, trazos, fondos). Nunca color de texto. */
+:root {
+  --marca-turquesa: #3CBCB8;
+  --marca-lila: var(--ss-accent-200);
+  --marca-lila-fuerte: var(--ss-accent-300);
+  --fondo-turquesa: var(--ss-primary-50);
+  --fondo-lila: var(--ss-accent-50);
+
+  --font-sans: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Quicksand', 'Nunito', system-ui, sans-serif;
+  --font-hand: 'Caveat', 'Segoe Print', cursive;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px;
+  --space-7: 40px; --space-8: 48px; --space-9: 64px; --space-10: 80px; --space-11: 96px;
+
+  --radius-control: 999px;
+  --radius-inset: 12px;
+  --radius-card: 20px;
+  --tap: 44px;
+  --tap-cta: 48px;
+
+  --ease-float: cubic-bezier(.33, 1, .68, 1);
+  --dur: 600ms;
+  --dur-fast: 200ms;
+
+  --page-inset: clamp(20px, 5vw, 64px);
+  --measure: 62ch;
+  --content-max: 1120px;
+  --sombra: 0 1px 2px rgb(13 11 9 / .04), 0 8px 24px rgb(13 11 9 / .06);
+}

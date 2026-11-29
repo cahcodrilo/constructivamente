@@ -1,0 +1,105 @@
+@import "../../.styleseed/system.css";
+@import "@fontsource/nunito/latin-400.css";
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/quicksand/latin-500.css";
+@import "@fontsource/quicksand/latin-700.css";
+@import "@fontsource/caveat/latin-500.css";
+@import "./tokens.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--ss-background);
+  color: var(--ss-foreground);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 80px;
+}
+
+body { margin: 0; min-height: 100dvh; overflow-x: clip; }
+
+img, svg { display: block; max-width: 100%; height: auto; }
+
+h1, h2, h3, p, ul, ol, figure, blockquote { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.875rem, 1.4rem + 2.2vw, 2.375rem); }
+h2 { font-size: clamp(1.5rem, 1.25rem + 1.2vw, 1.875rem); }
+h3 { font-size: 1.25rem; }
+p { text-wrap: pretty; }
+
+a { color: var(--ss-primary); text-underline-offset: 0.2em; }
+
+:focus-visible {
+  outline: 2px solid var(--ss-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ss-primary);
+}
+
+/* Frases de Carmen: su letra manuscrita */
+.manuscrita {
+  font-family: var(--font-hand);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--ss-accent);
+}
+
+/* Subrayado a mano en turquesa de marca (decorativo) */
+.trazo {
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--marca-turquesa) 40%, transparent) 62%, color-mix(in srgb, var(--marca-turquesa) 40%, transparent) 90%, transparent 90%);
+  padding-inline: 0.08em;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: max(var(--page-inset), env(safe-area-inset-left)) max(var(--page-inset), env(safe-area-inset-right));
+}
+
+.seccion { padding-block: clamp(var(--space-9), 8vw, var(--space-11)); }
+.seccion--tinte { background: var(--ss-surface); }
+.cabecera-seccion { display: grid; gap: var(--space-3); max-width: var(--measure); margin-bottom: var(--space-6); }
+.cabecera-seccion p { font-size: 1.125rem; color: var(--ss-muted-foreground); }
+
+.tarjeta {
+  background: var(--ss-surface);
+  border: 1px solid color-mix(in srgb, var(--ss-border) 55%, transparent);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--sombra);
+}
+
+.muted { color: var(--ss-muted-foreground); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.salto {
+  position: absolute; left: var(--space-4); top: -100px; z-index: 100;
+  background: var(--ss-primary); color: var(--ss-primary-foreground);
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-inset);
+}
+.salto:focus { top: var(--space-4); }
+
+.noscript {
+  margin-block: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-inset);
+  background: var(--fondo-turquesa);
+}

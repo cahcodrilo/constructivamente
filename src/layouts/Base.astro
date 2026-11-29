@@ -1,0 +1,56 @@
+---
+import { ruta } from '../lib/ruta';
+import { ClientRouter } from 'astro:transitions';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import '../styles/global.css';
+import '../styles/motion.css';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonld?: Record<string, unknown>;
+}
+const { title, description, jsonld } = Astro.props;
+const ogImagen = new URL(ruta('/og.jpg'), Astro.site ?? Astro.url).href;
+---
+
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F8F2ED" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/svg+xml" href={ruta('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={ruta('/icons/apple-180.png')} />
+    <link rel="manifest" href={ruta('/manifest.webmanifest')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImagen} />
+    <meta property="og:locale" content="es_CL" />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <Encabezado />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+    <script>
+      import '../scripts/reveal';
+    </script>
+    {import.meta.env.PROD && (
+      <script is:inline define:vars={{ swUrl: ruta('/sw.js') }}>
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => navigator.serviceWorker.register(swUrl));
+        }
+      </script>
+    )}
+  </body>
+</html>

@@ -1,0 +1,52 @@
+/* "La flor que respira" — Float restrained. Solo transform/opacity.
+   Con prefers-reduced-motion: reduce nada se anima y todo queda visible. */
+
+@keyframes respirar {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  60% { transform: scale(1.04); }
+}
+@keyframes hoja-izq { 0%, 100% { transform: rotate(0); } 45%, 60% { transform: rotate(-3deg); } }
+@keyframes hoja-der { 0%, 100% { transform: rotate(0); } 45%, 60% { transform: rotate(3deg); } }
+
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flor--respira .flor-cuerpo {
+    transform-box: fill-box;
+    transform-origin: 50% 90%;
+    animation: respirar 10s ease-in-out infinite;
+  }
+  .flor--respira .hoja-izq,
+  .flor--respira .hoja-der { transform-box: fill-box; transform-origin: 100% 0%; animation: hoja-izq 10s ease-in-out infinite; }
+  .flor--respira .hoja-der { transform-origin: 0% 0%; animation-name: hoja-der; }
+
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    .reveal-on [data-reveal] {
+      transition: opacity var(--dur) var(--ease-float), transform var(--dur) var(--ease-float);
+    }
+    .reveal-on [data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(12px); }
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: var(--ease-float); }
+  ::view-transition-group(flor) { animation-duration: 600ms; animation-timing-function: var(--ease-float); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

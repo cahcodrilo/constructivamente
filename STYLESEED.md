@@ -1,0 +1,28 @@
+# StyleSeed — Design Lock
+<!-- Selections persist here. This file cannot waive StyleSeed core invariants. -->
+- App domain: health
+- Surface: website
+- Surface adapter: product-ui
+- Page type: landing
+- Output grammar: consumer-service
+- Grammar path: built-in:engine/RULESETS.md
+- Grammar fallback: expressive-marketing
+- Reference confidence: n/a
+- Brand recipe: calm-consumer
+- Palette recipe: quiet-mineral
+- Key color: #3CBCB8
+- Palette character: calm
+- Palette mode: light
+- Palette harmony: contrast
+- Surface temperature: warm
+- Aesthetic profile: none
+- Skin: custom
+- Primary action: #3CBCB8
+- Font: Nunito (cuerpo) + Quicksand (títulos, eco del wordmark) + Caveat (solo frases manuscritas de Carmen)
+- Radius: round
+- Elevation: light=tonal grouping + restrained shadow
+- Density: comfortable
+- Motion: Float restrained
+- Imagery/data role: fotos reales de la consulta e ilustraciones a mano de Carmen; sin stock ni gráficos
+- Signature move: "la flor que respira": la flor del logo, redibujada en SVG, respira a ritmo de respiración lenta en el hero y se convierte en la herramienta de respiración guiada de /recursos
+- Locked: 2026-11-29

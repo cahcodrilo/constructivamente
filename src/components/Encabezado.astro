@@ -1,0 +1,69 @@
+---
+import Logo from './Logo.astro';
+import Icono from './Icono.astro';
+import { ruta } from '../lib/ruta';
+import { whatsappUrl } from '../data/negocio';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const actual = Astro.url.pathname.replace(base, '').replace(/\/$/, '') || '/';
+const links = [
+  { href: '/orientacion', texto: 'Orientación' },
+  { href: '/recursos', texto: 'Recursos' },
+  { href: '/agenda', texto: 'Agenda' },
+];
+const activo = (h: string) => actual === h || actual.startsWith(h + '/');
+---
+<header class="encabezado">
+  <div class="contenedor fila">
+    <a class="marca" href={ruta('/')} aria-label="ConstructivaMente, inicio">
+      <Logo tamano={40} />
+    </a>
+    <nav aria-label="Principal">
+      <ul role="list">
+        {links.map((l) => (
+          <li><a href={ruta(l.href)} aria-current={activo(l.href) ? 'page' : undefined}>{l.texto}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="wsp" href={whatsappUrl} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp (se abre en otra pestaña)">
+      <Icono nombre="mensaje" tamano={22} />
+    </a>
+  </div>
+</header>
+
+<style>
+  .encabezado {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--ss-background) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid color-mix(in srgb, var(--ss-border) 45%, transparent);
+    padding-top: env(safe-area-inset-top);
+  }
+  .fila { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); min-height: 64px; }
+  .marca { text-decoration: none; display: inline-flex; min-height: var(--tap); align-items: center; }
+  nav { justify-self: end; }
+  ul { display: flex; gap: var(--space-1); margin: 0; }
+  nav a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); padding-inline: var(--space-3);
+    border-radius: var(--radius-control); text-decoration: none; color: var(--ss-foreground);
+    font-family: var(--font-display); font-weight: 700; font-size: 1rem;
+  }
+  nav a[aria-current='page'] { background: var(--fondo-turquesa); color: var(--ss-primary); }
+  .wsp {
+    display: inline-grid; place-items: center; width: var(--tap); height: var(--tap);
+    border-radius: 999px; background: var(--ss-primary); color: var(--ss-primary-foreground);
+  }
+  /* Móvil: la nav pasa a una barra inferior al alcance del pulgar */
+  @media (max-width: 759px) {
+    nav {
+      position: fixed; inset: auto 0 0 0; z-index: 60;
+      background: var(--ss-surface);
+      border-top: 1px solid color-mix(in srgb, var(--ss-border) 60%, transparent);
+      padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 20px rgb(13 11 9 / .05);
+    }
+    ul { justify-content: space-around; }
+    li { flex: 1; }
+    nav a { width: 100%; font-size: 1rem; }
+  }
+</style>
