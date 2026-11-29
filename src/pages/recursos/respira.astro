@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import Flor from '../../components/Flor.astro';
+import { ruta } from '../../lib/ruta';
+---
+<Base
+  title="Respira con la flor · Recursos · ConstructivaMente"
+  description="Respiración guiada para calmarte en 1, 3 o 5 minutos: inhala 4, sostén 2, exhala 6."
+>
+  <section class="seccion">
+    <div class="contenedor respira" data-respira>
+      <p class="volver"><a href={ruta('/recursos')}>← Recursos</a></p>
+      <header class="cabecera-seccion">
+        <p class="eyebrow">Recurso · Para todas las edades</p>
+        <h1>Respira con la flor</h1>
+        <p>Cuando la flor se abre, inhalas. Cuando se cierra, sueltas el aire despacio. Exhalar más largo que inhalar le avisa a tu cuerpo que puede calmarse.</p>
+      </header>
+
+      <div class="escenario">
+        <div class="flor-guia" data-flor>
+          <Flor tamano={240} transitionName="flor" etiqueta="Flor que guía la respiración" />
+        </div>
+        <p class="indicacion" data-indicacion aria-live="polite">Elige cuánto tiempo y toca Empezar</p>
+        <p class="cuenta" data-cuenta aria-hidden="true"></p>
+      </div>
+
+      <div class="controles" data-controles hidden>
+        <div class="duracion" role="radiogroup" aria-label="Duración">
+          {[1, 3, 5].map((m) => (
+            <label class="chip"><input type="radio" name="minutos" value={m} checked={m === 1} class="sr-only" /><span>{m} min</span></label>
+          ))}
+        </div>
+        <button type="button" class="btn" data-boton>Empezar</button>
+      </div>
+      <noscript><div class="noscript"><p>Sin JavaScript: inhala contando hasta 4, sostén 2 y exhala contando hasta 6. Repite 5 veces.</p></div></noscript>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { fase, ciclos } from '../../lib/respiracion';
+
+  const TEXTO = { inhala: 'Inhala…', sosten: 'Sostén…', exhala: 'Exhala…' } as const;
+  const ESCALA = { min: 0.8, max: 1.15 };
+  let raf = 0;
+
+  function iniciar() {
+    cancelAnimationFrame(raf);
+    const raiz = document.querySelector<HTMLElement>('[data-respira]');
+    if (!raiz) return;
+    const flor = raiz.querySelector<HTMLElement>('[data-flor]')!;
+    const ind = raiz.querySelector<HTMLElement>('[data-indicacion]')!;
+    const cuenta = raiz.querySelector<HTMLElement>('[data-cuenta]')!;
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-boton]')!;
+    raiz.querySelector<HTMLElement>('[data-controles]')!.hidden = false;
+    const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let inicio = 0, pausadoEn = 0, corriendo = false, total = 0, ultimaFase = '';
+
+    const escala = (f: ReturnType<typeof fase>) =>
+      f.fase === 'inhala' ? ESCALA.min + (ESCALA.max - ESCALA.min) * f.progreso
+        : f.fase === 'sosten' ? ESCALA.max
+          : ESCALA.max - (ESCALA.max - ESCALA.min) * f.progreso;
+
+    function cuadro(ahora: number) {
+      const t = ahora - inicio;
+      if (t >= total) return terminar();
+      const f = fase(t);
+      if (!reducido) flor.style.transform = `scale(${escala(f).toFixed(3)})`;
+      if (f.fase !== ultimaFase) { ind.textContent = TEXTO[f.fase]; ultimaFase = f.fase; }
+      cuenta.textContent = String(f.segundosRestantes);
+      raf = requestAnimationFrame(cuadro);
+    }
+
+    function terminar() {
+      corriendo = false; pausadoEn = 0; ultimaFase = '';
+      ind.textContent = 'Muy bien. Nota cómo está tu cuerpo ahora.';
+      cuenta.textContent = '';
+      flor.style.transform = '';
+      boton.textContent = 'Otra vez';
+    }
+
+    boton.onclick = () => {
+      if (corriendo) {
+        corriendo = false; pausadoEn = performance.now() - inicio;
+        cancelAnimationFrame(raf); boton.textContent = 'Seguir'; ind.textContent = 'En pausa';
+        return;
+      }
+      const min = Number(raiz.querySelector<HTMLInputElement>('input[name=minutos]:checked')?.value ?? 1) as 1 | 3 | 5;
+      total = ciclos(min) * 12000;
+      inicio = performance.now() - pausadoEn;
+      corriendo = true; boton.textContent = 'Pausar';
+      raf = requestAnimationFrame(cuadro);
+    };
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+  document.addEventListener('astro:before-swap', () => cancelAnimationFrame(raf));
+</script>
+
+<style>
+  .respira { max-width: 720px; display: grid; gap: var(--space-5); }
+  .volver a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; text-decoration: none; }
+  .cabecera-seccion { margin-bottom: 0; }
+  .escenario {
+    display: grid; justify-items: center; gap: var(--space-3); text-align: center;
+    background: radial-gradient(circle at 50% 42%, var(--fondo-turquesa), var(--ss-background) 70%);
+    border-radius: var(--radius-card); padding: var(--space-5) var(--space-4);
+  }
+  .flor-guia { transform: scale(0.8); will-change: transform; }
+  .flor-guia :global(svg) { width: min(240px, 52vw); height: auto; }
+  .indicacion { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; min-height: 1.5em; color: var(--ss-primary); }
+  .cuenta { font-family: var(--font-display); font-size: 2.375rem; font-weight: 700; min-height: 1.3em; color: var(--ss-muted-foreground); }
+  .controles { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; justify-content: center; }
+  .duracion { display: flex; gap: var(--space-2); }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-4);
+    border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ss-border) 70%, transparent); background: var(--ss-surface);
+    cursor: pointer; font-weight: 700;
+  }
+  .chip:has(input:checked) span { background: var(--fondo-turquesa); border-color: var(--ss-primary); color: var(--ss-primary); }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--ss-focus); outline-offset: 2px; border-radius: 999px; }
+  .btn {
+    min-height: var(--tap-cta); min-width: 160px; padding: var(--space-2) var(--space-6); border-radius: var(--radius-control); border: 0;
+    background: var(--ss-primary); color: var(--ss-primary-foreground); font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; cursor: pointer;
+  }
+</style>

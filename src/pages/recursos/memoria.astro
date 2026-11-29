@@ -1,0 +1,153 @@
+---
+import Base from '../../layouts/Base.astro';
+import CaraMemoria from '../../components/CaraMemoria.astro';
+import { EMOCIONES_MEMORIA } from '../../lib/memoria';
+import { ruta } from '../../lib/ruta';
+---
+<Base
+  title="Memoria de emociones · Recursos · ConstructivaMente"
+  description="Juego de memoria con caritas y emociones para niños: ejercita la memoria, la atención y el vocabulario emocional."
+>
+  <section class="seccion">
+    <div class="contenedor memoria" data-memoria>
+      <p class="volver"><a href={ruta('/recursos')}>← Recursos</a></p>
+      <header class="cabecera-seccion">
+        <p class="eyebrow">Recurso · Para niños y niñas</p>
+        <h1>Memoria de emociones</h1>
+        <p>Da vuelta dos cartas y busca las parejas. Cada vez que encuentres una, di en voz alta una vez que sentiste esa emoción.</p>
+      </header>
+
+      <noscript><div class="noscript"><p>Este juego necesita JavaScript.</p></div></noscript>
+
+      <div class="barra" data-barra hidden>
+        <div class="niveles" role="radiogroup" aria-label="Nivel">
+          {[1, 2, 3].map((n) => (
+            <label class="chip"><input type="radio" name="nivel" value={n} checked={n === 1} class="sr-only" /><span>Nivel {n}</span></label>
+          ))}
+        </div>
+        <p class="intentos" aria-live="polite"><span data-intentos>0</span> intentos</p>
+      </div>
+
+      <ul role="list" class="tablero" data-tablero></ul>
+      <p class="mensaje" data-mensaje aria-live="polite"></p>
+
+      {EMOCIONES_MEMORIA.map((e) => <template data-emocion={e}><CaraMemoria emocion={e} tamano={52} /></template>)}
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { crearTablero, voltear, ocultarNoEncontradas, type Carta } from '../../lib/memoria';
+
+  const FINALES = [
+    '¡Lo lograste! Todas las emociones son importantes, también las difíciles.',
+    '¡Muy bien! Reconocer lo que sentimos es el primer paso para cuidarnos.',
+  ];
+
+  function iniciar() {
+    const raiz = document.querySelector<HTMLElement>('[data-memoria]');
+    if (!raiz) return;
+    const tablero = raiz.querySelector<HTMLElement>('[data-tablero]')!;
+    const intentosEl = raiz.querySelector<HTMLElement>('[data-intentos]')!;
+    const mensaje = raiz.querySelector<HTMLElement>('[data-mensaje]')!;
+    raiz.querySelector<HTMLElement>('[data-barra]')!.hidden = false;
+    let cartas: Carta[] = [];
+    let intentos = 0;
+    let espera: number | undefined;
+
+    function nuevo() {
+      clearTimeout(espera);
+      const nivel = Number(raiz!.querySelector<HTMLInputElement>('input[name=nivel]:checked')?.value ?? 1) as 1 | 2 | 3;
+      cartas = crearTablero(nivel);
+      intentos = 0; intentosEl.textContent = '0'; mensaje.textContent = '';
+      tablero.dataset.nivel = String(nivel);
+      tablero.replaceChildren(...cartas.map((c, i) => {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'carta'; b.dataset.i = String(i);
+        const frente = document.createElement('span'); frente.className = 'frente';
+        frente.append(raiz!.querySelector<HTMLTemplateElement>(`template[data-emocion="${c.par}"]`)!.content.cloneNode(true));
+        frente.append(Object.assign(document.createElement('span'), { className: 'nombre', textContent: c.par }));
+        const dorso = Object.assign(document.createElement('span'), { className: 'dorso' });
+        b.append(dorso, frente);
+        li.append(b);
+        return li;
+      }));
+      pintar();
+    }
+
+    function pintar() {
+      tablero.querySelectorAll<HTMLButtonElement>('.carta').forEach((b, i) => {
+        const c = cartas[i];
+        b.classList.toggle('abierta', c.visible);
+        b.classList.toggle('encontrada', c.encontrada);
+        b.setAttribute('aria-label', c.visible ? c.par + (c.encontrada ? ', encontrada' : '') : `Carta ${i + 1}, boca abajo`);
+        b.disabled = c.encontrada;
+      });
+    }
+
+    tablero.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.carta');
+      if (!b) return;
+      const r = voltear(cartas, Number(b.dataset.i));
+      if (r.evento === 'nada') return;
+      cartas = r.tablero;
+      if (r.evento !== 'primera') { intentos++; intentosEl.textContent = String(intentos); }
+      if (r.evento === 'par') mensaje.textContent = `¡Pareja! ${b.textContent?.trim()}`;
+      if (r.evento === 'fallo') { mensaje.textContent = ''; espera = window.setTimeout(() => { cartas = ocultarNoEncontradas(cartas); pintar(); }, 900); }
+      if (r.evento === 'fin') mensaje.textContent = FINALES[intentos % FINALES.length];
+      pintar();
+    };
+    raiz.querySelectorAll<HTMLInputElement>('input[name=nivel]').forEach((x) => (x.onchange = nuevo));
+    nuevo();
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+</script>
+
+<style>
+  .memoria { max-width: 760px; display: grid; gap: var(--space-5); }
+  .volver a { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 700; text-decoration: none; }
+  .cabecera-seccion { margin-bottom: 0; }
+  .barra { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
+  .niveles { display: flex; gap: var(--space-2); }
+  .chip span {
+    display: inline-flex; align-items: center; min-height: var(--tap); padding-inline: var(--space-4);
+    border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--ss-border) 70%, transparent); background: var(--ss-surface);
+    cursor: pointer; font-weight: 700;
+  }
+  .chip:has(input:checked) span { background: var(--fondo-turquesa); border-color: var(--ss-primary); color: var(--ss-primary); }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--ss-focus); outline-offset: 2px; border-radius: 999px; }
+  .intentos { font-weight: 700; color: var(--ss-muted-foreground); }
+
+  .tablero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+  @media (min-width: 600px) { .tablero { gap: var(--space-3); } }
+  .tablero :global(.carta) {
+    position: relative; width: 100%; aspect-ratio: 3 / 4; min-height: 72px; padding: 0; border: 0; background: none; cursor: pointer;
+    border-radius: var(--radius-inset); perspective: 600px;
+  }
+  .tablero :global(.dorso), .tablero :global(.frente) {
+    position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: var(--space-1);
+    border-radius: var(--radius-inset); backface-visibility: hidden;
+    transition: transform 400ms var(--ease-float), opacity 400ms var(--ease-float);
+  }
+  .tablero :global(.dorso) {
+    background: var(--ss-primary);
+    background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--marca-turquesa) 55%, transparent) 0 18%, transparent 19%);
+    box-shadow: var(--sombra);
+  }
+  .tablero :global(.frente) { background: var(--ss-surface); border: 1.5px solid color-mix(in srgb, var(--ss-border) 70%, transparent); transform: rotateY(180deg); }
+  .tablero :global(.carta.abierta .dorso) { transform: rotateY(-180deg); }
+  .tablero :global(.carta.abierta .frente) { transform: rotateY(0); }
+  .tablero :global(.carta.encontrada .frente) { background: var(--fondo-turquesa); border-color: var(--ss-primary); }
+  .tablero :global(.carta:focus-visible) { outline: 2px solid var(--ss-focus); outline-offset: 2px; }
+  .tablero :global(.nombre) { font-family: var(--font-display); font-weight: 700; font-size: 0.875rem; color: var(--ss-foreground); }
+  @media (max-width: 420px) { .tablero[data-nivel='3'] :global(.cara-memoria) { width: 40px; height: 40px; } }
+  .mensaje { min-height: 1.6em; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; color: var(--ss-primary); text-align: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .tablero :global(.dorso), .tablero :global(.frente) { transition: none; }
+    .tablero :global(.frente) { transform: none; opacity: 0; }
+    .tablero :global(.carta.abierta .dorso) { transform: none; opacity: 0; }
+    .tablero :global(.carta.abierta .frente) { opacity: 1; }
+  }
+</style>

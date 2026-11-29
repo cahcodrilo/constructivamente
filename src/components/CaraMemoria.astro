@@ -1,0 +1,28 @@
+---
+/* Una carita "a mano" por emoción, para el juego de memoria. */
+interface Props { emocion: string; tamano?: number }
+const { emocion, tamano = 56 } = Astro.props;
+const ojosAbiertos = 'M17.2 22.5v.8M30.8 22.5v.8';
+const ojosCerrados = 'M15 23c1.4 1.2 3.2 1.2 4.6 0M28.4 23c1.4 1.2 3.2 1.2 4.6 0';
+const caras: Record<string, { relleno: string; trazos: string; ojosGruesos?: boolean; boca?: string; bocaRelleno?: string }> = {
+  'alegría': { relleno: 'var(--ss-primary-200)', trazos: ojosAbiertos, ojosGruesos: true, boca: 'M16.5 30c3 6.5 12 6.5 15 0Z', bocaRelleno: 'var(--ss-surface)' },
+  'calma': { relleno: 'var(--ss-primary-100)', trazos: ojosCerrados, boca: 'M18.5 32c3 2 8 2 11 0' },
+  'pena': { relleno: 'var(--ss-accent-100)', trazos: ojosAbiertos + 'M14 19.5l5-1.6M34 19.5l-5-1.6', ojosGruesos: true, boca: 'M18 36c3-4 9-4 12 0' },
+  'rabia': { relleno: 'var(--ss-accent-300)', trazos: ojosAbiertos + 'M14 17.5l5.5 2.6M34 17.5l-5.5 2.6', ojosGruesos: true, boca: 'M18 35c4-1.6 8-1.6 12 0' },
+  'miedo': { relleno: 'var(--ss-accent-50)', trazos: 'M15 18.5c1.3-1.6 3.3-1.8 5-1M33 18.5c-1.3-1.6-3.3-1.8-5-1' + ojosAbiertos, ojosGruesos: true, boca: 'M18 34.5c2-1.2 3-1.2 4 0s2 1.2 4 0 3-1.2 4 0' },
+  'sorpresa': { relleno: 'var(--ss-surface)', trazos: 'M14.5 17c1.6-1.6 3.6-1.8 5.2-.8M33.5 17c-1.6-1.6-3.6-1.8-5.2-.8' + ojosAbiertos, ojosGruesos: true, boca: 'M24 30.5c2.4 0 3.6 1.6 3.6 3.6s-1.2 3.8-3.6 3.8-3.6-1.8-3.6-3.8 1.2-3.6 3.6-3.6Z', bocaRelleno: 'var(--ss-surface)' },
+  'cansancio': { relleno: 'var(--ss-background)', trazos: 'M15 23.5h4.6M28.4 23.5h4.6', boca: 'M19 33.5c3.4.3 6.6.3 10 0' },
+  'cariño': { relleno: 'var(--ss-accent-100)', trazos: ojosCerrados, boca: 'M18 31.5c3 3.5 9 3.5 12 0' },
+};
+const c = caras[emocion] ?? caras['calma'];
+---
+<svg class="cara-memoria" width={tamano} height={tamano} viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 4.5c10.5-.3 19.3 8.4 19.5 19.2.2 10.8-8.6 19.6-19.4 19.8C13.3 43.7 4.4 35 4.5 24.1 4.6 13.4 13.3 4.8 24 4.5Z" fill={c.relleno} />
+  <path d={c.trazos} stroke-width={c.ojosGruesos ? 3 : 1.8} />
+  {emocion === 'cariño' && <path d="M11.5 28.5c1-1.4 2.8-1 2.8.5 0 1.3-2.8 2.8-2.8 2.8s-2.8-1.5-2.8-2.8c0-1.5 1.8-1.9 2.8-.5ZM36.5 28.5c1-1.4 2.8-1 2.8.5 0 1.3-2.8 2.8-2.8 2.8s-2.8-1.5-2.8-2.8c0-1.5 1.8-1.9 2.8-.5Z" fill="var(--ss-accent-300)" stroke-width="1.2" />}
+  {c.boca && <path d={c.boca} fill={c.bocaRelleno ?? 'none'} />}
+</svg>
+
+<style>
+  .cara-memoria { color: var(--ss-foreground); flex: none; }
+</style>
