@@ -9,6 +9,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* [hidden] siempre gana sobre display:grid/flex de los componentes */
+[hidden] { display: none !important; }
+
 html {
   background: var(--ss-background);
   color: var(--ss-foreground);
