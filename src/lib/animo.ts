@@ -39,7 +39,9 @@ export function leer(storage: Pick<Storage, 'getItem'> | null): Registro[] {
   if (!storage) return [];
   try {
     const datos = JSON.parse(storage.getItem(CLAVE) ?? '[]');
-    return Array.isArray(datos) ? datos.filter(valido) : [];
+    if (!Array.isArray(datos)) return [];
+    // Una emoción que ya no está en la lista (renombrada o quitada) se descarta; el día se conserva.
+    return datos.filter(valido).map((r) => (r.emocion === undefined || EMOCIONES.includes(r.emocion) ? r : { fecha: r.fecha, nivel: r.nivel }));
   } catch {
     return [];
   }

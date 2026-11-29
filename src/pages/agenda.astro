@@ -53,7 +53,7 @@ const clp = (n: number) => '$' + n.toLocaleString('es-CL');
 </Base>
 
 <script>
-  import { urlCalendly, estadoAgenda, type EstadoAgenda } from '../lib/agenda';
+  import { urlCalendly, estadoAgenda, esMensajeCalendly, type EstadoAgenda } from '../lib/agenda';
 
   function iniciar() {
     const raiz = document.querySelector<HTMLElement>('[data-agenda]');
@@ -64,14 +64,16 @@ const clp = (n: number) => '$' + n.toLocaleString('es-CL');
     let reloj: number | undefined;
     const pasar = (e: Parameters<typeof estadoAgenda>[0]) => { estado = estadoAgenda(e, estado); zona.dataset.estado = estado; };
 
+    window.onmessage = (e) => {
+      if (estado === 'cargando' && esMensajeCalendly(e.origin, e.data)) { clearTimeout(reloj); pasar('cargado'); }
+    };
     raiz.querySelectorAll<HTMLButtonElement>('[data-abrir]').forEach((b) => (b.onclick = () => {
       pasar('tocar');
       if (estado !== 'cargando') return;
       const iframe = document.createElement('iframe');
       iframe.title = 'Agenda de Carmen Ger en Calendly';
-      iframe.src = urlCalendly(raiz!.dataset.url!);
-      iframe.onload = () => { clearTimeout(reloj); pasar('cargado'); };
-      iframe.onerror = () => { clearTimeout(reloj); pasar('error'); iframe.remove(); };
+      iframe.src = urlCalendly(raiz!.dataset.url!, location.host);
+      if (!navigator.onLine) { pasar('error'); return; }
       marco.replaceChildren(iframe);
       zona.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       reloj = window.setTimeout(() => { pasar('timeout'); if (estado === 'error') iframe.remove(); }, 10000);

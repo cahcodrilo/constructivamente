@@ -101,7 +101,8 @@ import { whatsappUrl } from '../../data/negocio';
       const deHoy = registros.find((r) => r.fecha === hoy);
       if (deHoy) {
         form.querySelector<HTMLInputElement>(`input[name=nivel][value="${deHoy.nivel}"]`)!.checked = true;
-        if (deHoy.emocion) form.querySelector<HTMLInputElement>(`input[name=emocion][value="${deHoy.emocion}"]`)!.checked = true;
+        const em = deHoy.emocion ? form.querySelector<HTMLInputElement>(`input[name=emocion][value="${CSS.escape(deHoy.emocion)}"]`) : null;
+        if (em) em.checked = true;
         btn.disabled = false;
       }
     }

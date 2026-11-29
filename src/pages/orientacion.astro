@@ -42,6 +42,14 @@ import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
                 </label>
               ))}
             </div>
+            {p.id === 'motivo' && (
+              <div class="crisis-inline" data-crisis-inline role="status" hidden>
+                <p><strong>No tienes que esperar al final.</strong> Si tú o la persona por quien consultas piensa en hacerse daño, llama ahora:</p>
+                <ul role="list" class="lineas">
+                  {ayudaCrisis.map((l) => <li><a href={l.tel}><strong>{l.numero}</strong> <span>{l.nombre} · {l.detalle}</span></a></li>)}
+                </ul>
+              </div>
+            )}
           </fieldset>
         ))}
         <div class="navegacion">
@@ -124,11 +132,21 @@ import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
       res.scrollIntoView({ block: 'start' });
     }
 
+    // Avance automático solo con puntero (toque o clic). Con teclado, las flechas cambian la opción
+    // sin cambiar de pregunta (WCAG 3.2.2) y Enter avanza.
+    let porPuntero = false;
+    form.addEventListener('pointerdown', () => { porPuntero = true; });
+    form.addEventListener('keydown', (e) => {
+      porPuntero = false;
+      if (e.key === 'Enter' && (e.target as HTMLElement).matches('input')) { e.preventDefault(); sig.click(); }
+    });
+    const crisisInline = form.querySelector<HTMLElement>('[data-crisis-inline]')!;
     form.addEventListener('change', () => {
       sig.disabled = !respondida();
+      crisisInline.hidden = !form.querySelector('input[name="motivo"][value="autolesion"]:checked');
       const p = preguntas[i];
-      // Pregunta de opción única: avanza sola al elegir (salvo la última)
-      if (!p.multiple && i < pasos.length - 1) { i++; pintar(); pasos[i].querySelector('input')?.focus(); }
+      if (porPuntero && !p.multiple && i < pasos.length - 1) { i++; pintar(); pasos[i].querySelector('input')?.focus(); }
+      porPuntero = false;
     });
     sig.addEventListener('click', () => {
       if (!respondida()) return;
@@ -137,7 +155,8 @@ import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
     });
     atras.addEventListener('click', () => { if (i > 0) { i--; pintar(); } });
     res.querySelector('[data-reiniciar]')!.addEventListener('click', () => {
-      form.reset(); i = 0; res.hidden = true; form.hidden = false; pintar();
+      form.reset(); i = 0; res.hidden = true; form.hidden = false; crisisInline.hidden = true; pintar();
+      pasos[0].querySelector('input')?.focus();
     });
     pintar();
   }
@@ -180,6 +199,7 @@ import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
   .btn--sec { background: var(--ss-surface); color: var(--ss-primary); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ss-primary) 45%, transparent); margin-left: 0; }
   .btn--texto { background: none; color: var(--ss-primary); text-decoration: underline; padding-inline: var(--space-1); margin: var(--space-4) 0 0; font-size: 1rem; }
 
+  .crisis-inline { margin-top: var(--space-4); background: var(--fondo-lila); border: 2px solid var(--ss-accent); border-radius: var(--radius-inset); padding: var(--space-4); display: grid; gap: var(--space-3); }
   .resultado { display: grid; gap: var(--space-5); outline: none; }
   .crisis { background: var(--fondo-lila); border: 2px solid var(--ss-accent); border-radius: var(--radius-card); padding: var(--space-5); display: grid; gap: var(--space-3); }
   .lineas { display: grid; gap: var(--space-2); }

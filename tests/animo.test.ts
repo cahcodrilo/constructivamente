@@ -59,3 +59,8 @@ test('guardar ok → true y escribe en CLAVE', () => {
   assert.equal(k, 'cm-animo-v1');
   assert.deepEqual(JSON.parse(v), [{ fecha: '2026-12-01', nivel: 3 }]);
 });
+
+test('leer descarta emociones que no están en la lista (p. ej. renombradas)', () => {
+  const raw = JSON.stringify([{ fecha: '2026-12-01', nivel: 3, emocion: 'tristeza' }, { fecha: '2026-12-02', nivel: 4, emocion: 'calma' }]);
+  assert.deepEqual(leer({ getItem: () => raw }), [{ fecha: '2026-12-01', nivel: 3 }, { fecha: '2026-12-02', nivel: 4, emocion: 'calma' }]);
+});
