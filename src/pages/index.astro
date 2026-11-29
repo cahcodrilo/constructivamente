@@ -46,7 +46,7 @@ const pasos = [
   <!-- 1. Hero -->
   <section class="hero">
     <div class="hero-media">
-      <Foto id="hero-box" alt="Box de atención de la consulta: sofá claro, mesa de vidrio y luz natural por la ventana" sizes="(min-width: 900px) 55vw, 100vw" prioridad widths={[480, 640, 800, 1137]} />
+      <VideoAgua sizes="(min-width: 900px) 50vw, 100vw" />
     </div>
     <div class="hero-texto contenedor">
       <div class="hero-caja">
@@ -180,9 +180,8 @@ const pasos = [
 
   <!-- 9. Frase final -->
   <section class="seccion final" aria-labelledby="t-final">
-    <VideoAgua />
     <div class="contenedor final-caja" data-reveal>
-      <Flor tamano={72} class="final-flor" />
+      <Flor tamano={72} />
       <p class="manuscrita frase" id="t-final">“{frases[0]}”</p>
       <div class="ctas">
         <Boton href={ruta('/agenda')} grande icono="calendario">Agendar hora</Boton>
@@ -196,7 +195,6 @@ const pasos = [
   /* Hero */
   .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
   .hero-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
-  .hero-media :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .hero-texto { margin-top: calc(-1 * var(--space-9)); position: relative; }
   .hero-caja {
     display: grid; gap: var(--space-4); justify-items: start;
@@ -273,14 +271,7 @@ const pasos = [
   blockquote footer { font-size: 0.875rem; }
 
   /* Final */
-  .final { position: relative; isolation: isolate; overflow: hidden; min-height: min(80vh, 640px); display: grid; align-items: center; color: #fff; }
-  .final-caja { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: var(--space-5); }
-  .final-caja :global(.final-flor) { background: var(--ss-surface); border-radius: 999px; padding: var(--space-2); box-shadow: var(--sombra); }
-  .frase { font-size: clamp(2.375rem, 1.6rem + 3vw, 3.5rem); max-width: 20ch; color: #fff; text-shadow: 0 1px 12px rgb(0 30 30 / .45); }
-  .final .ctas :global(.boton--secundario) { background: var(--ss-surface); }
-  /* Móvil: el contenido baja para que se vea la persona flotando en la parte de arriba */
-  @media (max-width: 759px) {
-    .final { min-height: 92svh; align-items: end; }
-    .final-caja :global(.final-flor) { display: none; }
-  }
+  .final { background: var(--fondo-lila); }
+  .final-caja { display: grid; justify-items: center; text-align: center; gap: var(--space-5); }
+  .frase { font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem); max-width: 22ch; }
 </style>
