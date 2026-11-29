@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Flor from '../components/Flor.astro';
+import Boton from '../components/Boton.astro';
+import { ruta } from '../lib/ruta';
+---
+<Base title="Página no encontrada · ConstructivaMente" description="Esta página no existe.">
+  <section class="seccion">
+    <div class="contenedor vacio">
+      <Flor tamano={96} />
+      <h1>Esta página no existe</h1>
+      <p class="muted">Puede que el enlace haya cambiado. Respira hondo: desde aquí puedes volver.</p>
+      <div class="ctas">
+        <Boton href={ruta('/')} grande>Ir al inicio</Boton>
+        <Boton href={ruta('/recursos/respira')} variante="secundario" grande>Respira con la flor</Boton>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .vacio { display: grid; justify-items: center; text-align: center; gap: var(--space-4); max-width: 560px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+</style>
