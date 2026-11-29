@@ -2,7 +2,7 @@
 import Icono from './Icono.astro';
 import Logo from './Logo.astro';
 import { ruta } from '../lib/ruta';
-import { whatsapp, whatsappUrl, correo, instagram, instagramUrl, direccion, mapsUrl, horarioTexto, registros, profesional } from '../data/negocio';
+import { ayudaCrisis, whatsapp, whatsappUrl, correo, instagram, instagramUrl, direccion, mapsUrl, horarioTexto, registros, profesional } from '../data/negocio';
 ---
 <footer class="pie">
   <div class="contenedor grid">
@@ -18,7 +18,10 @@ import { whatsapp, whatsappUrl, correo, instagram, instagramUrl, direccion, maps
       <li><a href={mapsUrl} target="_blank" rel="noopener"><Icono nombre="mapa" /> {direccion}</a></li>
     </ul>
     <div class="col crisis">
-      <p><strong>¿Estás en crisis?</strong> Llama al <a href="tel:*4141">*4141</a> (gratis, 24 horas) o al <a href="tel:131">131</a>.</p>
+      <p><strong>¿Estás en crisis?</strong> No esperes a la próxima sesión:</p>
+      <ul role="list" class="lineas">
+        {ayudaCrisis.map((l) => <li><a href={l.tel}><strong>{l.numero}</strong> <span>{l.nombre}</span></a></li>)}
+      </ul>
       <p class="muted">Este sitio no reemplaza la atención de urgencia.</p>
     </div>
   </div>
@@ -35,7 +38,10 @@ import { whatsapp, whatsappUrl, correo, instagram, instagramUrl, direccion, maps
   .contacto a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--ss-foreground); text-decoration: none; overflow-wrap: anywhere; }
   .contacto a:hover { color: var(--ss-primary); }
   .crisis { background: var(--fondo-lila); border-radius: var(--radius-inset); padding: var(--space-4); }
-  .crisis a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap); min-width: var(--tap); font-weight: 700; }
+  .lineas { display: grid; gap: var(--space-1); }
+  .lineas a { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--ss-foreground); text-decoration: none; }
+  .lineas a { flex-wrap: wrap; column-gap: var(--space-3); }
+  .lineas strong { color: var(--ss-accent); }
   .legal { margin-top: var(--space-6); font-size: 0.875rem; }
   .legal a { display: inline-flex; align-items: center; min-height: var(--tap); }
   @media (max-width: 759px) { .pie { padding-bottom: calc(var(--space-6) + 64px + env(safe-area-inset-bottom)); } }

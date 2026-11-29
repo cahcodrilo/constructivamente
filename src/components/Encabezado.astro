@@ -55,8 +55,11 @@ const activo = (h: string) => actual === h || actual.startsWith(h + '/');
   }
   /* Móvil: la nav pasa a una barra inferior al alcance del pulgar */
   @media (max-width: 759px) {
+    /* backdrop-filter crearía un contenedor para el nav fijo: en móvil, fondo sólido */
+    .encabezado { backdrop-filter: none; background: var(--ss-background); }
+    .fila { grid-template-columns: 1fr auto; }
     nav {
-      position: fixed; inset: auto 0 0 0; z-index: 60;
+      position: fixed; inset: auto 0 0 0; z-index: 60; justify-self: stretch;
       background: var(--ss-surface);
       border-top: 1px solid color-mix(in srgb, var(--ss-border) 60%, transparent);
       padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
