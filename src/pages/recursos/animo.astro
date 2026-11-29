@@ -18,9 +18,9 @@ import { whatsappUrl } from '../../data/negocio';
         <p>Ponerle nombre a lo que sientes ya es un paso. Marca tu día y mira cómo va tu semana.</p>
       </header>
 
-      <noscript><div class="noscript"><p>Este recurso necesita JavaScript. Si quieres conversar, <a href={whatsappUrl}>escríbeme por WhatsApp</a>.</p></div></noscript>
+      <noscript><style>[data-form] { display: none !important; }</style><div class="noscript"><p>Este recurso necesita JavaScript. Si quieres conversar, <a href={whatsappUrl}>escríbeme por WhatsApp</a>.</p></div></noscript>
 
-      <form class="tarjeta registro" data-form hidden>
+      <form class="tarjeta registro" data-form>
         <fieldset>
           <legend><h2>Hoy me siento…</h2></legend>
           <div class="niveles">
@@ -106,7 +106,6 @@ import { whatsappUrl } from '../../data/negocio';
       }
     }
 
-    form.hidden = false;
     form.addEventListener('change', () => { btn.disabled = !form.querySelector('input[name=nivel]:checked'); estado.textContent = ''; });
     form.addEventListener('submit', (e) => {
       e.preventDefault();

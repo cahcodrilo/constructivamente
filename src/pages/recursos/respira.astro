@@ -24,7 +24,7 @@ import { ruta } from '../../lib/ruta';
         <p class="cuenta" data-cuenta aria-hidden="true"></p>
       </div>
 
-      <div class="controles" data-controles hidden>
+      <div class="controles" data-controles>
         <div class="duracion" role="radiogroup" aria-label="Duración">
           {[1, 3, 5].map((m) => (
             <label class="chip"><input type="radio" name="minutos" value={m} checked={m === 1} class="sr-only" /><span>{m} min</span></label>
@@ -32,7 +32,7 @@ import { ruta } from '../../lib/ruta';
         </div>
         <button type="button" class="btn" data-boton>Empezar</button>
       </div>
-      <noscript><div class="noscript"><p>Sin JavaScript: inhala contando hasta 4, sostén 2 y exhala contando hasta 6. Repite 5 veces.</p></div></noscript>
+      <noscript><style>[data-controles] { display: none !important; }</style><div class="noscript"><p>Sin JavaScript: inhala contando hasta 4, sostén 2 y exhala contando hasta 6. Repite 5 veces.</p></div></noscript>
     </div>
   </section>
 </Base>
@@ -52,7 +52,6 @@ import { ruta } from '../../lib/ruta';
     const ind = raiz.querySelector<HTMLElement>('[data-indicacion]')!;
     const cuenta = raiz.querySelector<HTMLElement>('[data-cuenta]')!;
     const boton = raiz.querySelector<HTMLButtonElement>('[data-boton]')!;
-    raiz.querySelector<HTMLElement>('[data-controles]')!.hidden = false;
     const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let inicio = 0, pausadoEn = 0, corriendo = false, total = 0, ultimaFase = '';

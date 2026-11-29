@@ -17,9 +17,9 @@ import { ruta } from '../../lib/ruta';
         <p>Da vuelta dos cartas y busca las parejas. Cada vez que encuentres una, di en voz alta una vez que sentiste esa emoción.</p>
       </header>
 
-      <noscript><div class="noscript"><p>Este juego necesita JavaScript.</p></div></noscript>
+      <noscript><style>[data-barra] { display: none !important; }</style><div class="noscript"><p>Este juego necesita JavaScript.</p></div></noscript>
 
-      <div class="barra" data-barra hidden>
+      <div class="barra" data-barra>
         <div class="niveles" role="radiogroup" aria-label="Nivel">
           {[1, 2, 3].map((n) => (
             <label class="chip"><input type="radio" name="nivel" value={n} checked={n === 1} class="sr-only" /><span>Nivel {n}</span></label>
@@ -50,7 +50,6 @@ import { ruta } from '../../lib/ruta';
     const tablero = raiz.querySelector<HTMLElement>('[data-tablero]')!;
     const intentosEl = raiz.querySelector<HTMLElement>('[data-intentos]')!;
     const mensaje = raiz.querySelector<HTMLElement>('[data-mensaje]')!;
-    raiz.querySelector<HTMLElement>('[data-barra]')!.hidden = false;
     let cartas: Carta[] = [];
     let intentos = 0;
     let espera: number | undefined;

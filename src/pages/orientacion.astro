@@ -21,14 +21,14 @@ import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
 
       <p class="aviso"><strong>Esto no es un diagnóstico.</strong> Nada de lo que marques se envía ni se guarda: queda solo en tu pantalla.</p>
 
-      <noscript>
+      <noscript><style>[data-form] { display: none !important; }</style>
         <div class="noscript">
           <p>Para usar la orientación necesitas activar JavaScript. También puedes escribirme directamente:</p>
           <p><a href={whatsappUrl}>Escribir por WhatsApp</a></p>
         </div>
       </noscript>
 
-      <form class="pasos" data-form hidden>
+      <form class="pasos" data-form>
         <div class="progreso" aria-hidden="true"><span data-barra></span></div>
         <p class="contador" data-contador aria-live="polite"></p>
         {preguntas.map((p, i) => (
@@ -124,7 +124,6 @@ import { whatsappUrl, whatsappNumero, ayudaCrisis } from '../data/negocio';
       res.scrollIntoView({ block: 'start' });
     }
 
-    form.hidden = false;
     form.addEventListener('change', () => {
       sig.disabled = !respondida();
       const p = preguntas[i];
