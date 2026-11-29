@@ -1,0 +1,64 @@
+---
+/* Fondo de agua (video del sitio original, recomprimido: AV1 0,5 MB / H.264 1,1 MB).
+   preload="none": no se descarga nada hasta que la sección se acerca a la pantalla.
+   Se pausa fuera del viewport, con la pestaña oculta, con movimiento reducido o ahorro de datos (queda el póster). */
+import { ruta } from '../lib/ruta';
+---
+<div class="agua" aria-hidden="true">
+  <video
+    data-agua
+    muted
+    loop
+    playsinline
+    preload="none"
+    poster={ruta('/video/agua-poster.webp')}
+    width="1280"
+    height="720"
+    disablepictureinpicture
+  >
+    <source src={ruta('/video/agua.av1.mp4')} type='video/mp4; codecs="av01.0.05M.08"' />
+    <source src={ruta('/video/agua.h264.mp4')} type="video/mp4" />
+  </video>
+</div>
+
+<script>
+  import { debeReproducir } from '../lib/video';
+
+  let io: IntersectionObserver | undefined;
+  let actualizar: () => void = () => {};
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+  // Listeners globales una sola vez; llaman a la versión vigente de `actualizar`
+  document.addEventListener('visibilitychange', () => actualizar());
+  reducido.addEventListener('change', () => actualizar());
+
+  function iniciar() {
+    io?.disconnect();
+    actualizar = () => {};
+    const video = document.querySelector<HTMLVideoElement>('[data-agua]');
+    if (!video) return;
+    const ahorroDatos = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    let visible = false;
+
+    actualizar = () => {
+      const ok = debeReproducir({ visible, pestanaActiva: !document.hidden, reducido: reducido.matches, ahorroDatos });
+      if (ok && video.paused) video.play().catch(() => { /* autoplay bloqueado: queda el póster */ });
+      if (!ok && !video.paused) video.pause();
+    };
+
+    io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; actualizar(); }, { rootMargin: '200px 0px' });
+    io.observe(video);
+  }
+
+  document.addEventListener('astro:page-load', iniciar);
+  document.addEventListener('astro:before-swap', () => { io?.disconnect(); actualizar = () => {}; });
+</script>
+
+<style>
+  .agua { position: absolute; inset: 0; overflow: hidden; background: var(--ss-primary-600); }
+  .agua video { width: 100%; height: 100%; object-fit: cover; object-position: 28% 45%; }
+  /* Velo para que el texto blanco tenga contraste sobre el agua */
+  .agua::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgb(0 45 44 / .15) 0%, rgb(0 45 44 / .3) 40%, rgb(0 45 44 / .55) 100%);
+  }
+</style>

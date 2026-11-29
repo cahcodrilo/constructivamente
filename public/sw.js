@@ -1,5 +1,5 @@
 /* Service worker ConstructivaMente — shell precacheado, HTML network-first, assets stale-while-revalidate. */
-const VERSION = 'cm-v1';
+const VERSION = 'cm-v2';
 // Ruta base donde vive el sitio ("" en la raíz, "/<repo>" en GitHub Pages)
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const PAGINAS = ['/', '/orientacion', '/recursos', '/recursos/respira', '/recursos/animo', '/recursos/memoria', '/agenda'].map((p) => BASE + p);
@@ -42,6 +42,8 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Video/audio piden por rangos (206) y la Cache API no guarda respuestas parciales: van directo a la red.
+  if (request.headers.has('range') || request.destination === 'video' || request.destination === 'audio') return;
 
   // HTML (navegación y fetch del ClientRouter, que no envía Accept): red primero, caché si no hay conexión.
   // Se reconoce como página toda ruta sin extensión.

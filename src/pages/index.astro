@@ -5,6 +5,7 @@ import Foto from '../components/Foto.astro';
 import Boton from '../components/Boton.astro';
 import Icono from '../components/Icono.astro';
 import EstadoAtencion from '../components/EstadoAtencion.astro';
+import VideoAgua from '../components/VideoAgua.astro';
 import { ruta } from '../lib/ruta';
 import {
   profesional, titulo, registros, registroSisUrl, enfoque, direccion, mapsUrl, whatsappUrl,
@@ -179,8 +180,9 @@ const pasos = [
 
   <!-- 9. Frase final -->
   <section class="seccion final" aria-labelledby="t-final">
+    <VideoAgua />
     <div class="contenedor final-caja" data-reveal>
-      <Flor tamano={72} />
+      <Flor tamano={72} class="final-flor" />
       <p class="manuscrita frase" id="t-final">“{frases[0]}”</p>
       <div class="ctas">
         <Boton href={ruta('/agenda')} grande icono="calendario">Agendar hora</Boton>
@@ -271,7 +273,14 @@ const pasos = [
   blockquote footer { font-size: 0.875rem; }
 
   /* Final */
-  .final { background: var(--fondo-lila); }
-  .final-caja { display: grid; justify-items: center; text-align: center; gap: var(--space-5); }
-  .frase { font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem); max-width: 22ch; }
+  .final { position: relative; isolation: isolate; overflow: hidden; min-height: min(80vh, 640px); display: grid; align-items: center; color: #fff; }
+  .final-caja { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: var(--space-5); }
+  .final-caja :global(.final-flor) { background: var(--ss-surface); border-radius: 999px; padding: var(--space-2); box-shadow: var(--sombra); }
+  .frase { font-size: clamp(2.375rem, 1.6rem + 3vw, 3.5rem); max-width: 20ch; color: #fff; text-shadow: 0 1px 12px rgb(0 30 30 / .45); }
+  .final .ctas :global(.boton--secundario) { background: var(--ss-surface); }
+  /* Móvil: el contenido baja para que se vea la persona flotando en la parte de arriba */
+  @media (max-width: 759px) {
+    .final { min-height: 92svh; align-items: end; }
+    .final-caja :global(.final-flor) { display: none; }
+  }
 </style>
