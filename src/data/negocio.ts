@@ -8,8 +8,8 @@ export const registroSisUrl = 'https://rnpi.superdesalud.gob.cl/';
 export const enfoque = 'Cognitivo conductual y constructivo';
 export const publicos: readonly string[] = ['Niños', 'Adolescentes', 'Adultos'];
 
-export const direccion = 'Antonio Bellet 66, Providencia';
-export const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Antonio+Bellet+66%2C+Providencia%2C+Santiago';
+export const direccion = 'Antonio Bellet 77, Providencia';
+export const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Antonio+Bellet+77%2C+Providencia%2C+Santiago';
 export const whatsapp = '+56 9 2927 8284';
 export const whatsappNumero = '56929278284';
 export const whatsappUrl = `https://wa.me/${whatsappNumero}`;
