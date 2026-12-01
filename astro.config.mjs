@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 
 export default defineConfig({
   // Por defecto, el dominio propio (Vercel). El flujo de GitHub Pages pasa SITE_URL y BASE_PATH
-  // para publicar la copia en cahcodrilo.github.io/constructivamente.
+  // para publicar la copia en missger.github.io/constructivamente.
   site: process.env.SITE_URL ?? 'https://constructivamente.cl',
   base: process.env.BASE_PATH ?? '/',
   build: { inlineStylesheets: 'always' },
